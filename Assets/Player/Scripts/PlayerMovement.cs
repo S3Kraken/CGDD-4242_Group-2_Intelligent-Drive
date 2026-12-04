@@ -94,17 +94,7 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
        //this is for reseting the driver smoothly
         if (isResetting)
         {
-            rb.isKinematic = true;
-            driverCollider.enabled = false;
-            transform.position = Vector3.Lerp(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position, 1.5f * Time.deltaTime);
-            
-            if (Vector3.Distance(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position) < 5f)
-            {
-                isResetting = false;
-                driverCollider.enabled = true;
-                rb.isKinematic = false;
-            }
-
+            ResettingDriver();
         }
         //This if statements dictates if the player or the ai is driving.
         //it is supposed to be like when you finish a race in MK and the character continues to drive
@@ -117,42 +107,7 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
         }
         else
         {
-            float forwardAmount = 0f;
-            float turnAmount = 0f;
-
-            float reachedWaypointDistanceAI = 10f;
-            float distanceToWaypointAI = Vector3.Distance(transform.position, currentWaypoint);
-
-            if (distanceToWaypointAI >= reachedWaypointDistanceAI)
-            {
-                Vector3 dirToMovePosition = (currentWaypoint - transform.position).normalized;
-                float dot = Vector3.Dot(transform.forward, dirToMovePosition);
-                if (dot > 0)
-                {
-                    forwardAmount = 1f;
-                }
-                else
-                {
-                    forwardAmount = -1f;
-                    float reverseDistance = 25f;
-                    if (distanceToWaypointAI > reverseDistance)
-                    {
-                        forwardAmount = 1f;
-                    }
-                    else
-                    {
-                        forwardAmount = -1f;
-                    }
-                }
-                float angleToDir = Vector3.SignedAngle(transform.forward, dirToMovePosition, Vector3.up);
-                turnAmount = Mathf.Clamp(angleToDir / 45f, -1f, 1f);
-
-                if (Mathf.Abs(angleToDir) < 2f)
-                {
-                    turnAmount = 0f;
-                }
-            }
-            carController.Drive(turnAmount, forwardAmount);
+            AIDrive();
         }
 
         if (waypointPath.GetCurrentWaypoint(currentWaypointIndex) != null)
@@ -160,16 +115,75 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
             SetWaypoint(waypointPath.GetCurrentWaypoint(currentWaypointIndex).position);
         }
 
+        WaypointManagment();
+        
+    }
+
+    public void AIDrive()
+    {
+        float forwardAmount = 0f;
+        float turnAmount = 0f;
+
+        float reachedWaypointDistanceAI = 10f;
+        float distanceToWaypointAI = Vector3.Distance(transform.position, currentWaypoint);
+
+        if (distanceToWaypointAI >= reachedWaypointDistanceAI)
+        {
+            Vector3 dirToMovePosition = (currentWaypoint - transform.position).normalized;
+            float dot = Vector3.Dot(transform.forward, dirToMovePosition);
+            if (dot > 0)
+            {
+                forwardAmount = 1f;
+            }
+            else
+            {
+                forwardAmount = -1f;
+                float reverseDistance = 25f;
+                if (distanceToWaypointAI > reverseDistance)
+                {
+                    forwardAmount = 1f;
+                }
+                else
+                {
+                    forwardAmount = -1f;
+                }
+            }
+            float angleToDir = Vector3.SignedAngle(transform.forward, dirToMovePosition, Vector3.up);
+            turnAmount = Mathf.Clamp(angleToDir / 45f, -1f, 1f);
+
+            if (Mathf.Abs(angleToDir) < 2f)
+            {
+                turnAmount = 0f;
+            }
+        }
+        carController.Drive(turnAmount, forwardAmount);
+    }
+
+    public void ResettingDriver()
+    {
+        rb.isKinematic = true;
+        driverCollider.enabled = false;
+        transform.position = Vector3.Lerp(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position, 1.5f * Time.deltaTime);
+
+        if (Vector3.Distance(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position) < 5f)
+        {
+            isResetting = false;
+            driverCollider.enabled = true;
+            rb.isKinematic = false;
+        }
+    }
+    public void WaypointManagment()
+    {
         float reachedWaypointDistance = 10f;
         float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
 
         if (distanceToWaypoint <= reachedWaypointDistance)
         {
-            
+
             if (!finalLap && currentWaypointIndex == waypointPath.LastWaypoint)
             {
                 lapNumber++;
-                if(lapNumber == raceManager.RaceLaps)
+                if (lapNumber == raceManager.RaceLaps)
                 {
                     finalLap = true;
                 }
@@ -182,9 +196,8 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
             }
             lastWaypointIndex = currentWaypointIndex;
             waypointPath.WaypointReached(ref currentWaypointIndex, ref nextWaypointIndex);
-            
+
         }
-        
     }
 
     public void SetWaypoint(Vector3 waypoint)

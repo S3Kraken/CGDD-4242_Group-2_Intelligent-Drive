@@ -106,222 +106,229 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         }
         if (isResetting)
         {
-            rb.isKinematic = true;
-            driverCollider.enabled = false;
-            transform.position = Vector3.Lerp(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position, 1.5f * Time.deltaTime);
-
-            if (Vector3.Distance(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position) < 5f)
-            {
-                isResetting = false;
-                driverCollider.enabled = true;
-                rb.isKinematic = false;
-            }
-
+            ResettingDriver();
         }
         else
         {
+            AIDrive();
+        }
+            
+    }
+    public void ResettingDriver()
+    {
+        rb.isKinematic = true;
+        driverCollider.enabled = false;
+        transform.position = Vector3.Lerp(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position, 1.5f * Time.deltaTime);
 
+        if (Vector3.Distance(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position) < 5f)
+        {
+            isResetting = false;
+            driverCollider.enabled = true;
+            rb.isKinematic = false;
+        }
+    }
 
-            float forwardAmount = 0f;
-            float turnAmount = 0f;
+    public void AIDrive()
+    {
+        float forwardAmount = 0f;
+        float turnAmount = 0f;
 
-            float reachedWaypointDistance = 10f;
-            float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
-            if (distanceToWaypoint >= reachedWaypointDistance)
+        float reachedWaypointDistance = 10f;
+        float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
+        if (distanceToWaypoint >= reachedWaypointDistance)
+        {
+            Vector3 dirToMovePosition = (currentWaypoint - transform.position).normalized;
+            float dot = Vector3.Dot(transform.forward, dirToMovePosition);
+            if (dot > 0)
             {
-                Vector3 dirToMovePosition = (currentWaypoint - transform.position).normalized;
-                float dot = Vector3.Dot(transform.forward, dirToMovePosition);
-                if (dot > 0)
+                forwardAmount = 1f;
+            }
+            else
+            {
+                forwardAmount = -1f;
+                float reverseDistance = 25f;
+                if (distanceToWaypoint > reverseDistance)
                 {
                     forwardAmount = 1f;
                 }
                 else
                 {
                     forwardAmount = -1f;
-                    float reverseDistance = 25f;
-                    if (distanceToWaypoint > reverseDistance)
-                    {
-                        forwardAmount = 1f;
-                    }
-                    else
-                    {
-                        forwardAmount = -1f;
-                    }
                 }
+            }
 
-                float angleToDir = Vector3.SignedAngle(transform.forward, dirToMovePosition, Vector3.up);
-                turnAmount = Mathf.Clamp(angleToDir / 45f, -1f, 1f);
+            float angleToDir = Vector3.SignedAngle(transform.forward, dirToMovePosition, Vector3.up);
+            turnAmount = Mathf.Clamp(angleToDir / 45f, -1f, 1f);
 
-                if (Mathf.Abs(angleToDir) < 2f)
+            if (Mathf.Abs(angleToDir) < 2f)
+            {
+                turnAmount = 0f;
+            }
+
+
+
+            //This is the PACIFIST behaviour. If copying the waypoint code, remove this region.
+            #region pacifist behaviour
+
+            bool carIsClose = pAvoidance.DistanceToCar < 10f;
+            bool carIsCloseBehind = pAvoidance.DistanceToCarBehind < 10f;
+
+            if (pAvoidance != null && pAvoidance.ObstacleAhead)
+            {
+                avoidanceTimer = avoidanceDuration;
+
+                if (!pAvoidance.LeftBlocked)
                 {
-                    turnAmount = 0f;
+                    avoidanceTurn = -1f;
                 }
-
-
-
-                //This is the PACIFIST behaviour. If copying the waypoint code, remove this region.
-                #region pacifist behaviour
-
-                bool carIsClose = pAvoidance.DistanceToCar < 10f;
-                bool carIsCloseBehind = pAvoidance.DistanceToCarBehind < 10f;
-
-                if (pAvoidance != null && pAvoidance.ObstacleAhead)
+                else if (!pAvoidance.RightBlocked)
                 {
-                    avoidanceTimer = avoidanceDuration;
-
-                    if (!pAvoidance.LeftBlocked)
-                    {
-                        avoidanceTurn = -1f;
-                    }
-                    else if (!pAvoidance.RightBlocked)
-                    {
-                        avoidanceTurn = 1f;
-                    }
-                    else
-                    {
-                        avoidanceTurn = 0f;
-                    }
+                    avoidanceTurn = 1f;
                 }
                 else
                 {
-                    avoidanceTimer -= Time.deltaTime;
+                    avoidanceTurn = 0f;
                 }
-
-                if (avoidanceTimer > 0f)
-                {
-                    if (avoidanceTurn != 0f)
-                    {
-                        turnAmount = avoidanceTurn;
-                    }
-                    else
-                    {
-                        forwardAmount = -1f;
-                    }
-                }
-                if (pAvoidance != null && pAvoidance.CarAhead)
-                {
-                    yieldTimer = yieldDuration;
-                    forwardAmount = 0.5f;
-                    if (!pAvoidance.LeftBlockedCar)
-                    {
-                        avoidanceTurn = -1f;
-
-                    }
-                    else if (!pAvoidance.RightBlockedCar)
-                    {
-                        avoidanceTurn = 1f;
-                    }
-                    else
-                    {
-                        avoidanceTurn = 0f;
-                    }
-                    if (carIsClose)
-                    {
-                        if (forwardAmount > 0)
-                        {
-                            forwardAmount = -0.5f;
-
-                        }
-                        else
-                        {
-                            forwardAmount = 0f;
-
-                        }
-                    }
-                }
-                else
-                {
-                    yieldTimer -= Time.deltaTime;
-                }
-
-                if (yieldTimer > 0f)
-                {
-                    if (avoidanceTurn != 0f)
-                    {
-                        turnAmount = avoidanceTurn;
-                    }
-                    else
-                    {
-                        forwardAmount = -0.5f;
-                    }
-                }
-                if (pAvoidance != null && pAvoidance.CarBehind)
-                {
-                    yieldTimer = yieldDuration;
-
-                    if (!pAvoidance.RearLeftBlocked)
-                    {
-                        avoidanceTurn = -1f;
-                    }
-                    else if (!pAvoidance.RearRightBlocked)
-                    {
-                        avoidanceTurn = 1f;
-                    }
-                    else
-                    {
-                        avoidanceTurn = 0f;
-                    }
-                    if (carIsClose)
-                    {
-                        if (forwardAmount <= 0)
-                        {
-                            forwardAmount = 0.5f;
-
-                        }
-                        else
-                        {
-                            forwardAmount = 0f;
-
-                        }
-                    }
-                }
-                else
-                {
-                    yieldTimer -= Time.deltaTime;
-                }
-
-                if (yieldTimer > 0f)
-                {
-                    if (avoidanceTurn != 0f)
-                    {
-                        turnAmount = avoidanceTurn;
-                    }
-                    else
-                    {
-                        forwardAmount = -0.5f;
-                    }
-                }
-
-                #endregion
             }
             else
             {
-                if (!finalLap && currentWaypointIndex == waypointPath.LastWaypoint)
+                avoidanceTimer -= Time.deltaTime;
+            }
+
+            if (avoidanceTimer > 0f)
+            {
+                if (avoidanceTurn != 0f)
                 {
-                    lapNumber++;
-                    Debug.Log(gameObject.name +
-                          " completed lap " + lapNumber);
-                    if (lapNumber >= raceManager.RaceLaps)
+                    turnAmount = avoidanceTurn;
+                }
+                else
+                {
+                    forwardAmount = -1f;
+                }
+            }
+            if (pAvoidance != null && pAvoidance.CarAhead)
+            {
+                yieldTimer = yieldDuration;
+                forwardAmount = 0.5f;
+                if (!pAvoidance.LeftBlockedCar)
+                {
+                    avoidanceTurn = -1f;
+
+                }
+                else if (!pAvoidance.RightBlockedCar)
+                {
+                    avoidanceTurn = 1f;
+                }
+                else
+                {
+                    avoidanceTurn = 0f;
+                }
+                if (carIsClose)
+                {
+                    if (forwardAmount > 0)
                     {
-                        finalLap = true;
+                        forwardAmount = -0.5f;
+
+                    }
+                    else
+                    {
+                        forwardAmount = 0f;
+
                     }
                 }
+            }
+            else
+            {
+                yieldTimer -= Time.deltaTime;
+            }
 
-                if (finalLap && currentWaypointIndex == waypointPath.LastWaypoint)
+            if (yieldTimer > 0f)
+            {
+                if (avoidanceTurn != 0f)
                 {
-                    //win or loss state
-                    raceFinished = true;
+                    turnAmount = avoidanceTurn;
                 }
-                lastWaypointIndex = currentWaypointIndex;
-                waypointPath.WaypointReached(ref currentWaypointIndex, ref nextWaypointIndex);
-                //forwardAmount = 0f;
-                //turnAmount = 0f;
-            } 
+                else
+                {
+                    forwardAmount = -0.5f;
+                }
+            }
+            if (pAvoidance != null && pAvoidance.CarBehind)
+            {
+                yieldTimer = yieldDuration;
 
-            carController.Drive(turnAmount, forwardAmount);
+                if (!pAvoidance.RearLeftBlocked)
+                {
+                    avoidanceTurn = -1f;
+                }
+                else if (!pAvoidance.RearRightBlocked)
+                {
+                    avoidanceTurn = 1f;
+                }
+                else
+                {
+                    avoidanceTurn = 0f;
+                }
+                if (carIsClose)
+                {
+                    if (forwardAmount <= 0)
+                    {
+                        forwardAmount = 0.5f;
+
+                    }
+                    else
+                    {
+                        forwardAmount = 0f;
+
+                    }
+                }
+            }
+            else
+            {
+                yieldTimer -= Time.deltaTime;
+            }
+
+            if (yieldTimer > 0f)
+            {
+                if (avoidanceTurn != 0f)
+                {
+                    turnAmount = avoidanceTurn;
+                }
+                else
+                {
+                    forwardAmount = -0.5f;
+                }
+            }
+
+            #endregion
         }
-            
+        else
+        {
+            if (!finalLap && currentWaypointIndex == waypointPath.LastWaypoint)
+            {
+                lapNumber++;
+                Debug.Log(gameObject.name +
+                      " completed lap " + lapNumber);
+                if (lapNumber >= raceManager.RaceLaps)
+                {
+                    finalLap = true;
+                }
+            }
+
+            if (finalLap && currentWaypointIndex == waypointPath.LastWaypoint)
+            {
+                //win or loss state
+                raceFinished = true;
+            }
+            lastWaypointIndex = currentWaypointIndex;
+            waypointPath.WaypointReached(ref currentWaypointIndex, ref nextWaypointIndex);
+            //forwardAmount = 0f;
+            //turnAmount = 0f;
+        }
+
+        carController.Drive(turnAmount, forwardAmount);
     }
+
 
     public void SetWaypoint(Vector3 waypoint)
     {
