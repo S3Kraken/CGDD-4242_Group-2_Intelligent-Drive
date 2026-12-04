@@ -66,7 +66,7 @@ public class RaceManager : MonoBehaviour
     // End of Rigidbody Collision and Speed Pad Monitoring changes.
 
     // Drag all AI driver objects into this array in the Inspector.
-    public MonoBehaviour[] driverObjects;
+    public GameObject[] driverObjects;
 
     private List<RacingDrivers> drivers = new List<RacingDrivers>();
 
@@ -83,9 +83,9 @@ public class RaceManager : MonoBehaviour
     }
     void InitializeDrivers()
     {
-        foreach (MonoBehaviour driverObject in driverObjects)
+        foreach (GameObject driverObject in driverObjects)
         {
-            RacingDrivers driver = driverObject as RacingDrivers;
+            RacingDrivers driver = driverObject.GetComponent<RacingDrivers>();
 
             if (driver != null)
             {
@@ -139,9 +139,9 @@ public class RaceManager : MonoBehaviour
 
         for (int i = 0; i < leaderboard.Count; i++)
         {
-            Debug.Log((i + 1) + ". " +
-                      leaderboard[i].DriverTransform.name);
-            Debug.Log("1st Place: " + leaderboard[0].DriverTransform.name);
+            //Debug.Log((i + 1) + ". " +
+            //          leaderboard[i].DriverTransform.name);
+            //Debug.Log("1st Place: " + leaderboard[0].DriverTransform.name);
         }
     }
 

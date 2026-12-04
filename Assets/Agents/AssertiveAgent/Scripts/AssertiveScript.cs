@@ -98,7 +98,6 @@ public class AssertiveScript : MonoBehaviour, RacingDrivers
         Vector3 lookDirection = waypointPath.GetCurrentWaypoint(currentWaypointIndex).position - respawnPosition;
         lookDirection.y = 0f;
 
-        Rigidbody rb = GetComponent<Rigidbody>();
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
         rb.position = respawnPosition;
@@ -115,6 +114,8 @@ public class AssertiveScript : MonoBehaviour, RacingDrivers
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        rb = GetComponent<Rigidbody>();
+
         carController = GetComponent<CarController>();
         waypointPath = FindAnyObjectByType<WaypointPath>();
         currentWaypointIndex = waypointPath.CurrentIndex;
