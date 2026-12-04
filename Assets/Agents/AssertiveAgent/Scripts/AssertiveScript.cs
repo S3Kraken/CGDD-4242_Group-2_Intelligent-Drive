@@ -36,6 +36,7 @@ public class AssertiveScript : MonoBehaviour, RacingDrivers
     float setAccel;
     float setGrip;
     float setTurnDegrees;
+    float speedMultiplier;
 
     //Targeting vars
     [SerializeField] List<GameObject> Targets = new List<GameObject>();
@@ -79,8 +80,11 @@ public class AssertiveScript : MonoBehaviour, RacingDrivers
     public float RaceProgress => waypointPath == null || waypointPath.WaypointCount == 0
         ? 0f
         : (float)currentWaypointIndex / waypointPath.WaypointCount;
-    
 
+    public void SetDriverSpeedMult(float multiplier)
+    {
+        speedMultiplier = multiplier;
+    }
 
     public void ResetDriver()
     {
@@ -152,7 +156,7 @@ public class AssertiveScript : MonoBehaviour, RacingDrivers
             //Basic Driver Waypoint following
             float forwardAmount, turnAmount;
             FollowWaypoints(out forwardAmount, out turnAmount);
-            carController.Drive(turnAmount, forwardAmount);
+            carController.Drive(turnAmount, forwardAmount * speedMultiplier);
         }
     }
 

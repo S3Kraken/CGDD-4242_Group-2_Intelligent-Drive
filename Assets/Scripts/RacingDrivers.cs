@@ -10,5 +10,6 @@ public interface RacingDrivers
         Transform DriverTransform { get; }
     void ReceiveHotspotInformation();
     void ResetDriver();
+    void SetDriverSpeedMult(float multiplier);
 
 }

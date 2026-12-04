@@ -16,6 +16,7 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
     private int lastWaypointIndex;
     private int currentWaypointIndex;
     private int nextWaypointIndex;
+    private float speedMultiplier;
 
     private int lapNumber;
     private bool finalLap;
@@ -54,6 +55,11 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         //transform.position = waypointPath.GetCurrentWaypoint(lastWaypointIndex).position;
         //driverCollider.enabled = true;
     }
+    public void SetDriverSpeedMult(float multiplier)
+    {
+        speedMultiplier = multiplier;
+    }
+
     #endregion
 
     //this is only for the pacifist agent
@@ -192,7 +198,14 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
             }
             else
             {
-                avoidanceTimer -= Time.deltaTime;
+                if (avoidanceTimer > 0)
+                {
+                    avoidanceTimer -= Time.deltaTime;
+                }
+                else if(avoidanceTimer <= 0)
+                {
+                    avoidanceTimer = 0f;
+                }
             }
 
             if (avoidanceTimer > 0f)
@@ -239,7 +252,15 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
             }
             else
             {
-                yieldTimer -= Time.deltaTime;
+                if(yieldTimer > 0)
+                {
+                    yieldTimer -= Time.deltaTime;
+                }
+                else if(yieldTimer <= 0)
+                {
+                    yieldTimer = 0f;
+                }
+                
             }
 
             if (yieldTimer > 0f)
@@ -285,7 +306,14 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
             }
             else
             {
-                yieldTimer -= Time.deltaTime;
+                if (yieldTimer > 0)
+                {
+                    yieldTimer -= Time.deltaTime;
+                }
+                else if (yieldTimer <= 0)
+                {
+                    yieldTimer = 0f;
+                }
             }
 
             if (yieldTimer > 0f)
@@ -326,7 +354,7 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
             //turnAmount = 0f;
         }
 
-        carController.Drive(turnAmount, forwardAmount);
+        carController.Drive(turnAmount, forwardAmount * speedMultiplier);
     }
 
 

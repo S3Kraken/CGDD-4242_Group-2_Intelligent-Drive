@@ -22,6 +22,7 @@ public class UtilityAgent : MonoBehaviour, RacingDrivers
     private readonly Dictionary<SpeedPad, float> scores = new Dictionary<SpeedPad, float>();
     private int padsCollected;
     private float lapStartTime = -1f;
+    private float speedMultiplier;
 
     private bool isResetting = false;
 
@@ -49,6 +50,10 @@ public class UtilityAgent : MonoBehaviour, RacingDrivers
     public float RaceProgress => waypointPath == null || waypointPath.WaypointCount == 0
         ? 0f
         : (float)currentWaypointIndex / waypointPath.WaypointCount;
+    public void SetDriverSpeedMult(float multiplier)
+    {
+        speedMultiplier = multiplier;
+    }
 
     public void ResetDriver()
     {
@@ -176,7 +181,7 @@ public class UtilityAgent : MonoBehaviour, RacingDrivers
         }
 
         steer = Mathf.Clamp(steer, -1f, 1f);
-        carController.Drive(steer, throttle);
+        carController.Drive(steer, throttle*speedMultiplier);
     }
 
     public void SetWaypoint(Vector3 waypoint)

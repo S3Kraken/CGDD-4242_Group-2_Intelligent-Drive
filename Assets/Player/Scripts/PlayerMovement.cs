@@ -19,6 +19,7 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
 
     private float steerDirection;
     private float throttleDirection;
+    private float speedMultiplier;
 
     private int lapNumber;
     private bool finalLap = false;
@@ -56,6 +57,10 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
         //transform.position = Vector3.Slerp(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position, 5f*Time.deltaTime);
         isResetting = true;
         //driverCollider.enabled = true;
+    }
+    public void SetDriverSpeedMult(float multiplier)
+    {
+        speedMultiplier = multiplier;
     }
     #endregion
     #region collision recovery variables
@@ -103,7 +108,7 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
             steerDirection = inputVector.x;
             throttleDirection = inputVector.y;
 
-            carController.Drive(steerDirection, throttleDirection);
+            carController.Drive(steerDirection, throttleDirection * speedMultiplier);
         }
         else
         {
@@ -156,7 +161,7 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
                 turnAmount = 0f;
             }
         }
-        carController.Drive(turnAmount, forwardAmount);
+        carController.Drive(turnAmount, forwardAmount*speedMultiplier);
     }
 
     public void ResettingDriver()
@@ -232,6 +237,9 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
     }
     public void OnCollisionEnter(Collision collision)
     {
+        if (collision.gameObject.name == "Ground" || collision.gameObject.name == "Road")
+            return;
+
         if (recoveringFromCollision)
         {
             return;

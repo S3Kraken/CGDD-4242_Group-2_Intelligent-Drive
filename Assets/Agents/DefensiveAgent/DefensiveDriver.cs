@@ -10,6 +10,7 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
     public float turnSpeed = 5f;
     public float acceleration = 10f;
     [Range(0.1f, 1f)] public float blockedSpeedMultiplier = 0.5f;
+    public float speedMultiplier;
     public string opponentTag = "Driver";
     public float frontDistance = 8f;
     public float sideDistance = 4f;
@@ -63,6 +64,11 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
         transform.position = waypoints[lastWaypoint].position;
         driverCollider.enabled = true;
     }
+    public void SetDriverSpeedMult(float multiplier)
+    {
+        speedMultiplier = multiplier;
+    }
+
     void Start()
     {
         driverCollider = GetComponent<Collider>();
@@ -93,7 +99,7 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
         float targetSpeed = bothSidesBlocked ? speed * blockedSpeedMultiplier : speed;
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.deltaTime);
 
-        transform.position += transform.forward * currentSpeed * Time.deltaTime;
+        transform.position += transform.forward * currentSpeed * Time.deltaTime * speedMultiplier;
 
         CheckWaypoint();
     }

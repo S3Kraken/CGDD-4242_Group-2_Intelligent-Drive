@@ -6,6 +6,9 @@ using static UnityEngine.GraphicsBuffer;
 
 public class RaceManager : MonoBehaviour
 {
+    [SerializeField] private LayerMask groundLayer, roadLayer;
+    [SerializeField] private float groundMult, roadMult;
+    [SerializeField] private float groundCheckDist;
     [SerializeField] private Leaderboard leaderboardUI;
     // For Rigidbody Collision and Speed Pad Monitoring.
     private Dictionary<RacingDrivers, int> collisionsCaused = new Dictionary<RacingDrivers, int>();
@@ -110,7 +113,7 @@ public class RaceManager : MonoBehaviour
         {
             leaderboardUI.UpdateLeaderboard(drivers);
         }
-        
+        DriverIsGrounded();
     }
 
     // Receives waypoint, distance, and lap information from a driver.
@@ -154,6 +157,25 @@ public class RaceManager : MonoBehaviour
         if (driver != null)
         {
             driver.ResetDriver();
+        }
+    }
+    public void DriverIsGrounded()
+    {
+        foreach (RacingDrivers driver in drivers)
+        {
+            if(Physics.Raycast(driver.DriverTransform.position, Vector3.down, groundCheckDist, groundLayer))
+            {
+                driver.SetDriverSpeedMult(groundMult);
+            } 
+            else if(Physics.Raycast(driver.DriverTransform.position, Vector3.down, groundCheckDist, roadLayer))
+            {
+                driver.SetDriverSpeedMult(roadMult);
+            }
+            else
+            {
+                driver.SetDriverSpeedMult(1f);
+            }
+            
         }
     }
 }

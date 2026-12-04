@@ -38,6 +38,7 @@ public class AggressiveBehaviour : MonoBehaviour, RacingDrivers
     private bool isResetting = false;
     public float timeSinceLastWaypoint = 0.0f;
     public float timeSinceLastCollision = 0.0f;
+    public float speedMultiplier;
     private int waypointsCrossed = 0;
     private int lapNumber = 1;
     private int lastWaypointIndex = 0;
@@ -71,6 +72,10 @@ public class AggressiveBehaviour : MonoBehaviour, RacingDrivers
         //driverCollider.enabled = false;
         //transform.position = waypointPath.GetCurrentWaypoint(lastWaypointIndex).position;
         //driverCollider.enabled = true;
+    }
+    public void SetDriverSpeedMult(float multiplier)
+    {
+        speedMultiplier = multiplier;
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -135,7 +140,7 @@ public class AggressiveBehaviour : MonoBehaviour, RacingDrivers
                 //Basic Driver Waypoint following
                 float forwardAmount, turnAmount;
                 FollowWaypoints(out forwardAmount, out turnAmount);
-                carController.Drive(turnAmount, forwardAmount);
+                carController.Drive(turnAmount, forwardAmount * speedMultiplier);
         }
     }
 
