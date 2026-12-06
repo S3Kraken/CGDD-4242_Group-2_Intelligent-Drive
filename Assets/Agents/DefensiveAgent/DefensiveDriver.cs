@@ -43,6 +43,9 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
 
     public Transform DriverTransform => transform;
 
+    private GameObject assertiveDriver;
+    private GameObject aggressiveDriver;
+
     public float RaceProgress
     {
         get
@@ -187,5 +190,11 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
                 lapNumber++;
             }
         }
+    }
+
+    public void ReceiveDangerousDriverLocations(GameObject assertive, GameObject aggressive)
+    {
+        assertiveDriver = assertive;
+        aggressiveDriver = aggressive;
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class PacifistAgent : MonoBehaviour, RacingDrivers
 {
@@ -23,6 +24,9 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
     private bool raceFinished;
 
     private bool isResetting = false;
+
+    private GameObject assertiveDriver;
+    private GameObject aggressiveDriver;
 
 
     #region Interface Variables
@@ -147,6 +151,31 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
             float dot = Vector3.Dot(transform.forward, dirToMovePosition);
             if (dot > 0)
             {
+                //Check if we're heading towards an aggressive or assertive driver
+                //if so slightly turn away from them
+                //Debug.Log(assertiveDriver + " " + aggressiveDriver);
+                if (assertiveDriver != null)
+                {
+                    Vector3 dirToAssertive = (assertiveDriver.transform.position - transform.position).normalized;
+                    float dotAssertive = Vector3.Dot(transform.forward, dirToAssertive);
+                    if (dotAssertive > 0.9f)
+                    {
+                        // Turn away from assertive driver
+                        Debug.Log("Turning away from assertive driver");
+                        avoidanceTurn += -.5f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAssertive).y);
+                    }
+                }
+                if (aggressiveDriver != null)
+                {
+                    Vector3 dirToAggressive = (aggressiveDriver.transform.position - transform.position).normalized;
+                    float dotAggressive = Vector3.Dot(transform.forward, dirToAggressive);
+                    if (dotAggressive > 0.9f)
+                    {
+                        // Turn away from aggressive driver
+                        Debug.Log("Turning away from aggressive driver");
+                        avoidanceTurn += -.5f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAggressive).y);
+                    }
+                }
                 forwardAmount = 1f;
             }
             else
@@ -404,4 +433,9 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         collisionsCount++;
     }
 
+    public void ReceiveDangerousDriverLocations(GameObject assertive, GameObject aggressive)
+    {
+        assertiveDriver = assertive;
+        aggressiveDriver = aggressive;
+    }
 }

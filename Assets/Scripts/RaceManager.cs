@@ -80,6 +80,7 @@ public class RaceManager : MonoBehaviour
     void Start()
     {
         InitializeDrivers();
+        ShareDangerousDriverLocations();
     }
     void InitializeDrivers()
     {
@@ -152,6 +153,41 @@ public class RaceManager : MonoBehaviour
             driver.ReceiveHotspotInformation();
         }
     }
+
+    public void ShareDangerousDriverLocations()
+    {
+        GameObject assertive = null;
+        GameObject aggressive = null;
+
+        foreach (GameObject driver in driverObjects)
+        {
+            if (driver.gameObject.name.Contains("Assertive"))
+            {
+                Debug.Log("Assertive driver found: " + driver.gameObject.name);
+                assertive = driver;
+            }
+
+            if (driver.gameObject.name.Contains("Aggressive"))
+            {
+                Debug.Log("Aggressive driver found: " + driver.gameObject.name);
+                aggressive = driver;
+            }
+        }
+
+        foreach (GameObject driver in driverObjects)
+        {
+            if (driver.gameObject.name.Contains("Pacifist"))
+            {
+                driver.GetComponent<PacifistAgent>().ReceiveDangerousDriverLocations(assertive, aggressive);
+            }
+
+            if (driver.gameObject.name.Contains("Defensive"))
+            {
+                driver.GetComponent<DefensiveDriver>().ReceiveDangerousDriverLocations(assertive, aggressive);
+            }
+        }
+    }
+
     public void ResetDriver(RacingDrivers driver)
     {
         if (driver != null)
