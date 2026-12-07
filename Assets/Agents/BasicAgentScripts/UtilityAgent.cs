@@ -66,7 +66,7 @@ public class UtilityAgent : MonoBehaviour, RacingDrivers
         Vector3 lookDirection = waypointPath.GetCurrentWaypoint(currentWaypointIndex).position - respawnPosition;
         lookDirection.y = 0f;
 
-        Rigidbody rb = GetComponent<Rigidbody>();
+        rb = GetComponent<Rigidbody>();
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
         rb.position = respawnPosition;

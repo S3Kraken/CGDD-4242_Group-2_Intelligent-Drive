@@ -118,6 +118,8 @@ public class AssertiveScript : MonoBehaviour, RacingDrivers
 
         carController = GetComponent<CarController>();
         waypointPath = FindAnyObjectByType<WaypointPath>();
+        rb = GetComponent<Rigidbody>();
+        driverCollider = GetComponent<Collider>();
         currentWaypointIndex = waypointPath.CurrentIndex;
         nextWaypointIndex = waypointPath.NextIndex;
 

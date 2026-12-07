@@ -120,7 +120,14 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         }
         else
         {
-            AIDrive();
+            if(speedMultiplier != 1f)
+            {
+                RecoverToRoad();
+            }
+            else
+            {
+                AIDrive();
+            }
         }
             
     }
@@ -399,24 +406,58 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         recoveringFromCollision = true;
 
         // Step 1: Stop moving forward
-        carController.Drive(0f, 0f);
+        carController.Drive(0f, 0f * speedMultiplier);
 
         yield return new WaitForSeconds(0.3f);
 
         // Step 2: Reverse away
-        carController.Drive(0f, -1f);
+        carController.Drive(0f, -1f * speedMultiplier);
 
         yield return new WaitForSeconds(recoveryReverseTime);
 
         // Step 3: Steer away
-        carController.Drive(1f, 0f);
+        carController.Drive(1f, 0f * speedMultiplier);
 
         yield return new WaitForSeconds(recoveryTurnTime);
 
         // Step 4: Return control to agent
-        carController.Drive(0f, 0f);
+        carController.Drive(0f, 0f * speedMultiplier);
 
         recoveringFromCollision = false;
+    }
+    private Vector3 GetRecoveryTarget()
+    {
+        Vector3 a = waypointPath.GetCurrentWaypoint(currentWaypointIndex).position;
+        Vector3 b = waypointPath.GetCurrentWaypoint(nextWaypointIndex).position;
+
+        Vector3 ab = b - a;
+
+        float t = Vector3.Dot(transform.position - a, ab)
+            / Vector3.Dot(ab, ab);
+
+        t = Mathf.Clamp01(t);
+
+        Vector3 recoveryTarget = Vector3.Lerp(a, b, t);
+
+        return recoveryTarget;
+    }
+    private void RecoverToRoad()
+    {
+        Vector3 target = GetRecoveryTarget();
+
+        Vector3 direction = target - transform.position;
+        direction.y = 0f;
+
+        float angle = Vector3.SignedAngle(
+            transform.forward,
+            direction.normalized,
+            Vector3.up
+        );
+
+        float turnAmount = Mathf.Clamp(angle / 45f, -1f, 1f);
+
+        // Optionally reduce speed while recovering.
+        carController.Drive(turnAmount, 1f * speedMultiplier);
     }
     public void OnCollisionEnter(Collision collision)
     {
