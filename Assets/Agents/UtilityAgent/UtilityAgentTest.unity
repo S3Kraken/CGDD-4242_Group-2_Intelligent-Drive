@@ -177,6 +177,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaypointPath
   nextIndex: 1
   currentIndex: 0
+  waypointRange: 10
 --- !u!1 &133534422
 GameObject:
   m_ObjectHideFlags: 0
@@ -208,6 +209,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 65403925}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &182052855 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4647588160724480915, guid: 508dfee6bcb2e8d4d9898182f3c2a24e, type: 3}
+  m_PrefabInstance: {fileID: 1568580526}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &417289203
 GameObject:
   m_ObjectHideFlags: 0
@@ -438,17 +444,6 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!114 &606579589 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1072389973547886926, guid: 508dfee6bcb2e8d4d9898182f3c2a24e, type: 3}
-  m_PrefabInstance: {fileID: 1568580526}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3352b2975d5f06f4e87589cbaa6f8abf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AggressiveBehaviour
 --- !u!1 &676431193
 GameObject:
   m_ObjectHideFlags: 0
@@ -1404,13 +1399,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76d9f9e8e544bde45b2c2c5d9f4a718f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RaceManager
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  roadLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  groundMult: 0
+  roadMult: 0
+  groundCheckDist: 0
   leaderboardUI: {fileID: 0}
   driverObjects:
-  - {fileID: 1439775945}
-  - {fileID: 1892953571}
-  - {fileID: 606579589}
-  - {fileID: 835853731}
-  - {fileID: 1624391460}
+  - {fileID: 182052855}
+  - {fileID: 835853729}
+  - {fileID: 1624391451}
+  - {fileID: 1892953569}
+  - {fileID: 1439775938}
   raceLaps: 3
 --- !u!4 &1344273830
 Transform:
@@ -2233,6 +2237,7 @@ MonoBehaviour:
   turnSpeed: 15
   acceleration: 10
   blockedSpeedMultiplier: 0.5
+  speedMultiplier: 0
   opponentTag: Opponent
   frontDistance: 8
   sideDistance: 2.5
