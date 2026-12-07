@@ -24,6 +24,8 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
     private bool raceFinished;
 
     private bool isResetting = false;
+    public bool avoidHotspots = true;
+    private HotspotTracker hotspotTracker;
 
     private GameObject assertiveDriver;
     private GameObject aggressiveDriver;
@@ -98,6 +100,7 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         rb = GetComponent<Rigidbody>();
 
         pAvoidance = GetComponent<PacifistObstacleAvoidance>();
+        hotspotTracker = FindFirstObjectByType<HotspotTracker>();
     }
 
     // Update is called once per frame
@@ -183,7 +186,10 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
                 turnAmount = 0f;
             }
 
-
+                if (avoidHotspots && hotspotTracker != null)
+                {
+                    hotspotTracker.Adjust(transform, ref turnAmount, ref forwardAmount);
+                }
 
             //This is the PACIFIST behaviour. If copying the waypoint code, remove this region.
             #region pacifist behaviour

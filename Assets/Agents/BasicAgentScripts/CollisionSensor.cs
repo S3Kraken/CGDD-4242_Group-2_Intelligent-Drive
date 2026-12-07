@@ -1,3 +1,4 @@
+using System.Drawing;
 using UnityEngine;
 
 public class CollisionSensor : MonoBehaviour
@@ -8,6 +9,7 @@ public class CollisionSensor : MonoBehaviour
     [SerializeField] private float hitCooldown = 0.25f;
 
     private RaceManager raceManager;
+    private HotspotTracker hotspotTracker;
     private RacingDrivers driver;
     private Vector3 lastPosition;
     private float lastCarHitTime = -10f;
@@ -19,6 +21,7 @@ public class CollisionSensor : MonoBehaviour
     void Start()
     {
         raceManager = FindFirstObjectByType<RaceManager>();
+        hotspotTracker = FindFirstObjectByType<HotspotTracker>();
         driver = GetComponentInParent<RacingDrivers>();
         lastPosition = transform.position;
 
@@ -47,6 +50,7 @@ public class CollisionSensor : MonoBehaviour
             return;
         }
 
+        Vector3 point = collision.contactCount > 0 ? collision.GetContact(0).point : transform.position;
         RacingDrivers otherDriver = collision.collider.GetComponentInParent<RacingDrivers>();
 
         if (otherDriver == null)
@@ -55,6 +59,7 @@ public class CollisionSensor : MonoBehaviour
             {
                 lastWallHitTime = Time.time;
                 raceManager.ReportWallHit(driver);
+                SendToHotspots(point);
             }
             return;
         }
@@ -89,6 +94,16 @@ public class CollisionSensor : MonoBehaviour
         else
         {
             raceManager.ReportCollision(otherDriver, driver);
+        }
+
+        SendToHotspots(point);
+    }
+
+    private void SendToHotspots(Vector3 point)
+    {
+        if (hotspotTracker != null)
+        {
+            hotspotTracker.RecordCollision(point);
         }
     }
 }
