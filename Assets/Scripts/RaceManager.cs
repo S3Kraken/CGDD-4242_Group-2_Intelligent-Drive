@@ -139,15 +139,12 @@ public class RaceManager : MonoBehaviour
     void UpdateLeaderboard()
     {
         List<RacingDrivers> leaderboard = drivers
-        .OrderByDescending(driver =>
-            (driver.LapNumber - 1) + driver.RaceProgress)
-        .ToList();
+       .OrderByDescending(driver => driverProgress[driver])
+       .ToList();
 
-        for (int i = 0; i < leaderboard.Count; i++)
+        if (leaderboardUI != null)
         {
-            //Debug.Log((i + 1) + ". " +
-            //          leaderboard[i].DriverTransform.name);
-            //Debug.Log("1st Place: " + leaderboard[0].DriverTransform.name);
+            leaderboardUI.UpdateLeaderboard(leaderboard);
         }
     }
     void CheckRaceWinner()
@@ -155,28 +152,20 @@ public class RaceManager : MonoBehaviour
         if (raceFinished)
             return;
 
-        foreach (RacingDrivers driver in drivers)
+        RacingDrivers leader = drivers.OrderByDescending(driver => driverProgress[driver]).FirstOrDefault();
+
+        if (leader == null)
+            return;
+
+        if (leader.LapNumber >= raceLaps + 1)
         {
-            if (driver.LapNumber >= raceLaps + 1)
-            {
-                raceFinished = true;
+            raceFinished = true;
 
-                Debug.Log(driver.DriverTransform.name + " wins the race!");
+            Debug.Log(leader.DriverTransform.name + " wins!");
+            winnerPanel.SetActive(true);
+            winnerText.text = leader.DriverTransform.name + " Wins!";
 
-                if (winnerPanel != null)
-                {
-                    winnerPanel.SetActive(true);
-                }
-
-                if (winnerText != null)
-                {
-                    winnerText.text = driver.DriverTransform.name + " Wins!";
-                }
-
-                Time.timeScale = 0f;
-
-                break;
-            }
+            Time.timeScale = 0f;
         }
     }
 

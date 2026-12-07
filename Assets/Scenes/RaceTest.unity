@@ -597,7 +597,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -3046,17 +3046,33 @@ PrefabInstance:
       propertyPath: m_Name
       value: DefensiveDriver
       objectReference: {fileID: 0}
+    - target: {fileID: 6464887972795487773, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6477684806107488260, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
       propertyPath: speed
       value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 6477684806107488260, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
+      propertyPath: turnSpeed
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 6477684806107488260, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
       propertyPath: acceleration
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6477684806107488260, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
+      propertyPath: waypointRadius
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6477684806107488260, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
       propertyPath: waypoints.Array.size
       value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6477684806107488260, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
+      propertyPath: blockedSpeedMultiplier
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 6477684806107488260, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
       propertyPath: 'waypoints.Array.data[0]'
@@ -3119,8 +3135,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 834939064}
     - target: {fileID: 8219119786935214870, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
+      propertyPath: m_Mass
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8219119786935214870, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
       propertyPath: m_Constraints
-      value: 80
+      value: 112
       objectReference: {fileID: 0}
     - target: {fileID: 8346623968563473726, guid: fbecbebe31d491e4fa9f1368418b0642, type: 3}
       propertyPath: m_LocalScale.x
