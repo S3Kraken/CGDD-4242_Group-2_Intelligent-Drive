@@ -110,9 +110,11 @@ public class UtilityAgent : MonoBehaviour, RacingDrivers
             rb.isKinematic = true;
             driverCollider.enabled = false;
             transform.position = Vector3.Lerp(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position, 1.5f * Time.deltaTime);
+            float distance = Vector3.Distance(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position);
 
-            if (Vector3.Distance(transform.position, waypointPath.GetCurrentWaypoint(lastWaypointIndex).position) < 5f)
+            if (distance < 5f)
             {
+                transform.Translate(Vector3.up * 5f, Space.World);
                 isResetting = false;
                 driverCollider.enabled = true;
                 rb.isKinematic = false;
