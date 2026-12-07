@@ -20,9 +20,8 @@ public class Leaderboard : MonoBehaviour
 
                     string driverName = driver.DriverTransform.name;
 
-                    leaderboardSlots[i].text =
-                        $"{i + 1}. {driverName} ";
-                }
+                leaderboardSlots[i].text = $"{i + 1}. {driverName}";
+            }
                 else
                 {
                     leaderboardSlots[i].text = $"{i + 1}";
