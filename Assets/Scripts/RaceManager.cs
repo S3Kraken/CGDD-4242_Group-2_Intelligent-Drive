@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SocialPlatforms.Impl;
 using static UnityEngine.GraphicsBuffer;
@@ -16,6 +17,9 @@ public class RaceManager : MonoBehaviour
     private Dictionary<RacingDrivers, int> wallHits = new Dictionary<RacingDrivers, int>();
     private Dictionary<RacingDrivers, int> padsCollected = new Dictionary<RacingDrivers, int>();
     private Dictionary<RacingDrivers, RacingDrivers> lastAttacker = new Dictionary<RacingDrivers, RacingDrivers>();
+    [SerializeField] private GameObject winnerPanel;
+    [SerializeField] private TMP_Text winnerText;
+    private bool raceFinished = false;
 
     public void ReportCollision(RacingDrivers attacker, RacingDrivers victim)
     {
@@ -115,6 +119,7 @@ public class RaceManager : MonoBehaviour
             leaderboardUI.UpdateLeaderboard(drivers);
         }
         DriverIsGrounded();
+        CheckRaceWinner();
     }
 
     // Receives waypoint, distance, and lap information from a driver.
@@ -143,6 +148,35 @@ public class RaceManager : MonoBehaviour
             //Debug.Log((i + 1) + ". " +
             //          leaderboard[i].DriverTransform.name);
             //Debug.Log("1st Place: " + leaderboard[0].DriverTransform.name);
+        }
+    }
+    void CheckRaceWinner()
+    {
+        if (raceFinished)
+            return;
+
+        foreach (RacingDrivers driver in drivers)
+        {
+            if (driver.LapNumber >= raceLaps + 1)
+            {
+                raceFinished = true;
+
+                Debug.Log(driver.DriverTransform.name + " wins the race!");
+
+                if (winnerPanel != null)
+                {
+                    winnerPanel.SetActive(true);
+                }
+
+                if (winnerText != null)
+                {
+                    winnerText.text = driver.DriverTransform.name + " Wins!";
+                }
+
+                Time.timeScale = 0f;
+
+                break;
+            }
         }
     }
 
