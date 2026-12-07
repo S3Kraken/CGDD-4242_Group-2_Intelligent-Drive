@@ -349,7 +349,7 @@ public class AssertiveScript : MonoBehaviour, RacingDrivers
             {
 
                 //if we have a truce and the agent is the aggressive agent, don't add it
-                if (truceMade && colGO == aggDriver.gameObject)
+                if (truceMade && colGO.TryGetComponent<AggressiveBehaviour>(out AggressiveBehaviour _))
                     return;
 
                 Targets.Add(colGO);
