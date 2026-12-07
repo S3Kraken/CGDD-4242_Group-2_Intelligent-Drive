@@ -129,7 +129,7 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
         float forwardAmount = 0f;
         float turnAmount = 0f;
 
-        float reachedWaypointDistanceAI = 10f;
+        float reachedWaypointDistanceAI = waypointPath.WaypointRange;
         float distanceToWaypointAI = Vector3.Distance(transform.position, currentWaypoint);
 
         if (distanceToWaypointAI >= reachedWaypointDistanceAI)
@@ -179,7 +179,7 @@ public class PlayerMovement : MonoBehaviour, RacingDrivers
     }
     public void WaypointManagment()
     {
-        float reachedWaypointDistance = 10f;
+        float reachedWaypointDistance = waypointPath.WaypointRange;
         float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
 
         if (distanceToWaypoint <= reachedWaypointDistance)

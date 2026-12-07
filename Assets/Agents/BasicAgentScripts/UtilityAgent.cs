@@ -127,7 +127,7 @@ public class UtilityAgent : MonoBehaviour, RacingDrivers
                 SetWaypoint(target.position);
             }
 
-            float reachedWaypointDistance = 10f;
+            float reachedWaypointDistance = waypointPath.WaypointRange;
             float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
 
             if (distanceToWaypoint >= reachedWaypointDistance)

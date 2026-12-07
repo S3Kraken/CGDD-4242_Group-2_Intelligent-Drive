@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem.XR;
 
 public class DefensiveDriver : MonoBehaviour, RacingDrivers
 {
@@ -88,6 +89,14 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
         Vector3 waypointDir = GetWaypointDirection();
         Vector3 direction = Quaternion.AngleAxis(avoidance * maxAvoidAngle, Vector3.up) * waypointDir;
         direction.y = 0;
+
+        if(speedMultiplier == 0.6)
+        {
+            waypointDir = GetRecoveryTarget();
+
+            direction = waypointDir - transform.position;
+            direction.y = 0f;
+        }
 
         if (direction.sqrMagnitude > 0.0001f)
         {
@@ -190,6 +199,22 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
                 lapNumber++;
             }
         }
+    }
+    private Vector3 GetRecoveryTarget()
+    {
+        Vector3 a = waypoints[currentWaypoint].position;
+        Vector3 b = waypoints[currentWaypoint++].position;
+
+        Vector3 ab = b - a;
+
+        float t = Vector3.Dot(transform.position - a, ab)
+            / Vector3.Dot(ab, ab);
+
+        t = Mathf.Clamp01(t);
+
+        Vector3 recoveryTarget = Vector3.Lerp(a, b, t);
+
+        return recoveryTarget;
     }
 
     public void ReceiveDangerousDriverLocations(GameObject assertive, GameObject aggressive)

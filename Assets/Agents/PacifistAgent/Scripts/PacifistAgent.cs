@@ -150,7 +150,7 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         float forwardAmount = 0f;
         float turnAmount = 0f;
 
-        float reachedWaypointDistance = 10f;
+        float reachedWaypointDistance = waypointPath.WaypointRange;
         float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
         if (distanceToWaypoint >= reachedWaypointDistance)
         {
@@ -456,7 +456,6 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
 
         float turnAmount = Mathf.Clamp(angle / 45f, -1f, 1f);
 
-        // Optionally reduce speed while recovering.
         carController.Drive(turnAmount, 1f * speedMultiplier);
     }
     public void OnCollisionEnter(Collision collision)
