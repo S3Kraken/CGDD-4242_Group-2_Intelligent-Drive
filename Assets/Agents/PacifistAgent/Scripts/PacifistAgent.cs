@@ -24,6 +24,8 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
     private bool raceFinished;
 
     private bool isResetting = false;
+    public bool avoidHotspots = true;
+    private HotspotTracker hotspotTracker;
 
     private GameObject assertiveDriver;
     private GameObject aggressiveDriver;
@@ -98,6 +100,7 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         rb = GetComponent<Rigidbody>();
 
         pAvoidance = GetComponent<PacifistObstacleAvoidance>();
+        hotspotTracker = FindFirstObjectByType<HotspotTracker>();
     }
 
     // Update is called once per frame
@@ -150,7 +153,7 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
         float forwardAmount = 0f;
         float turnAmount = 0f;
 
-        float reachedWaypointDistance = 10f;
+        float reachedWaypointDistance = waypointPath.WaypointRange;
         float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
         if (distanceToWaypoint >= reachedWaypointDistance)
         {
@@ -158,31 +161,7 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
             float dot = Vector3.Dot(transform.forward, dirToMovePosition);
             if (dot > 0)
             {
-                //Check if we're heading towards an aggressive or assertive driver
-                //if so slightly turn away from them
-                //Debug.Log(assertiveDriver + " " + aggressiveDriver);
-                if (assertiveDriver != null)
-                {
-                    Vector3 dirToAssertive = (assertiveDriver.transform.position - transform.position).normalized;
-                    float dotAssertive = Vector3.Dot(transform.forward, dirToAssertive);
-                    if (dotAssertive > 0.9f)
-                    {
-                        // Turn away from assertive driver
-                        Debug.Log("Turning away from assertive driver");
-                        avoidanceTurn += -.5f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAssertive).y);
-                    }
-                }
-                if (aggressiveDriver != null)
-                {
-                    Vector3 dirToAggressive = (aggressiveDriver.transform.position - transform.position).normalized;
-                    float dotAggressive = Vector3.Dot(transform.forward, dirToAggressive);
-                    if (dotAggressive > 0.9f)
-                    {
-                        // Turn away from aggressive driver
-                        Debug.Log("Turning away from aggressive driver");
-                        avoidanceTurn += -.5f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAggressive).y);
-                    }
-                }
+                
                 forwardAmount = 1f;
             }
             else
@@ -207,13 +186,49 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
                 turnAmount = 0f;
             }
 
-
+                if (avoidHotspots && hotspotTracker != null)
+                {
+                    hotspotTracker.Adjust(transform, ref turnAmount, ref forwardAmount);
+                }
 
             //This is the PACIFIST behaviour. If copying the waypoint code, remove this region.
             #region pacifist behaviour
 
             bool carIsClose = pAvoidance.DistanceToCar < 10f;
             bool carIsCloseBehind = pAvoidance.DistanceToCarBehind < 10f;
+
+            #region Avoid Dangerous Drivers
+            //Check if we're heading towards an aggressive or assertive driver
+            //if so slightly turn away from them
+
+            float maxAngle = 1f;
+            float threshold = Mathf.Cos(maxAngle * Mathf.Deg2Rad);
+
+            if (assertiveDriver != null)
+            {
+                Vector3 dirToAssertive = (assertiveDriver.transform.position - transform.position).normalized;
+                float dotAssertive = Vector3.Dot(transform.forward, dirToAssertive);
+                if (dotAssertive > threshold)
+                {
+                    // Turn away from assertive driver
+                    //Debug.Log("Turning away from assertive driver");
+                    avoidanceTimer = avoidanceDuration;
+                    avoidanceTurn = -1f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAssertive).y);
+                }
+            }
+            if (aggressiveDriver != null)
+            {
+                Vector3 dirToAggressive = (aggressiveDriver.transform.position - transform.position).normalized;
+                float dotAggressive = Vector3.Dot(transform.forward, dirToAggressive);
+                if (dotAggressive > threshold)
+                {
+                    // Turn away from aggressive driver
+                    //Debug.Log("Turning away from aggressive driver");
+                    avoidanceTimer = avoidanceDuration;
+                    avoidanceTurn = -1f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAggressive).y);
+                }
+            }
+            #endregion
 
             if (pAvoidance != null && pAvoidance.ObstacleAhead)
             {
@@ -456,7 +471,6 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
 
         float turnAmount = Mathf.Clamp(angle / 45f, -1f, 1f);
 
-        // Optionally reduce speed while recovering.
         carController.Drive(turnAmount, 1f * speedMultiplier);
     }
     public void OnCollisionEnter(Collision collision)

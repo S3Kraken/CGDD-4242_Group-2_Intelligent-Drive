@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem.XR;
 
 public class DefensiveDriver : MonoBehaviour, RacingDrivers
 {
@@ -35,6 +36,9 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
     public int CurrentWaypoint => currentWaypoint;
 
     public int LapNumber => lapNumber;
+
+    public bool avoidHotspots = true;
+    private HotspotTracker hotspotTracker;
 
     public float DistanceToWaypoint =>
         waypoints != null && waypoints.Length > 0
@@ -76,6 +80,7 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
     {
         driverCollider = GetComponent<Collider>();
         currentSpeed = speed;
+        hotspotTracker = FindFirstObjectByType<HotspotTracker>();
     }
 
     void Update()
@@ -85,9 +90,24 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
 
         UpdateAvoidance();
 
+        float hotspotSteer = 0f;
+        float hotspotSpeed = 1f;
+        if (avoidHotspots && hotspotTracker != null)
+        {
+            hotspotTracker.Adjust(transform, ref hotspotSteer, ref hotspotSpeed);
+        }
+
         Vector3 waypointDir = GetWaypointDirection();
-        Vector3 direction = Quaternion.AngleAxis(avoidance * maxAvoidAngle, Vector3.up) * waypointDir;
+        Vector3 direction = Quaternion.AngleAxis((avoidance + hotspotSteer) * maxAvoidAngle, Vector3.up) * waypointDir;
         direction.y = 0;
+
+        if(speedMultiplier == 0.6)
+        {
+            waypointDir = GetRecoveryTarget();
+
+            direction = waypointDir - transform.position;
+            direction.y = 0f;
+        }
 
         if (direction.sqrMagnitude > 0.0001f)
         {
@@ -99,7 +119,7 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
             );
         }
 
-        float targetSpeed = bothSidesBlocked ? speed * blockedSpeedMultiplier : speed;
+        float targetSpeed = (bothSidesBlocked ? speed * blockedSpeedMultiplier : speed) * hotspotSpeed;
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.deltaTime);
 
         transform.position += transform.forward * currentSpeed * Time.deltaTime * speedMultiplier;
@@ -153,6 +173,39 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
                 avoidSide = 0;
         }
 
+        #region Avoid Dangerous Drivers
+        //Check if we're heading towards an aggressive or assertive driver
+        //if so slightly turn away from them
+
+        float maxAngle = 1f;
+        float threshold = Mathf.Cos(maxAngle * Mathf.Deg2Rad);
+
+        if (assertiveDriver != null)
+        {
+            Vector3 dirToAssertive = (assertiveDriver.transform.position - transform.position).normalized;
+            float dotAssertive = Vector3.Dot(transform.forward, dirToAssertive);
+            if (dotAssertive > threshold)
+            {
+                // Turn away from assertive driver
+                //Debug.Log("Turning away from assertive driver");
+                holdTimer = clearDelay;
+                avoidSide = -1 * (int) Mathf.Sign(Vector3.Cross(transform.forward, dirToAssertive).y);
+            }
+        }
+        if (aggressiveDriver != null)
+        {
+            Vector3 dirToAggressive = (aggressiveDriver.transform.position - transform.position).normalized;
+            float dotAggressive = Vector3.Dot(transform.forward, dirToAggressive);
+            if (dotAggressive > threshold)
+            {
+                // Turn away from aggressive driver
+                //Debug.Log("Turning away from aggressive driver");
+                holdTimer = clearDelay;
+                avoidSide = -1 * (int) Mathf.Sign(Vector3.Cross(transform.forward, dirToAggressive).y);
+            }
+        }
+        #endregion
+
         avoidance = Mathf.MoveTowards(avoidance, avoidSide, avoidanceSmoothing * Time.deltaTime);
     }
 
@@ -190,6 +243,22 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
                 lapNumber++;
             }
         }
+    }
+    private Vector3 GetRecoveryTarget()
+    {
+        Vector3 a = waypoints[currentWaypoint].position;
+        Vector3 b = waypoints[currentWaypoint++].position;
+
+        Vector3 ab = b - a;
+
+        float t = Vector3.Dot(transform.position - a, ab)
+            / Vector3.Dot(ab, ab);
+
+        t = Mathf.Clamp01(t);
+
+        Vector3 recoveryTarget = Vector3.Lerp(a, b, t);
+
+        return recoveryTarget;
     }
 
     public void ReceiveDangerousDriverLocations(GameObject assertive, GameObject aggressive)

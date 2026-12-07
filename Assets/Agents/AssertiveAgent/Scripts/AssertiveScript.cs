@@ -176,7 +176,7 @@ public class AssertiveScript : MonoBehaviour, RacingDrivers
         }
         forwardAmount = 0f;
         turnAmount = 0f;
-        float reachedWaypointDistance = targetLocked ? .2f : 10f;
+        float reachedWaypointDistance = targetLocked ? .2f : waypointPath.WaypointRange;
         float distanceToWaypoint = Vector3.Distance(transform.position, currentWaypoint);
         if (distanceToWaypoint >= reachedWaypointDistance)
         {
