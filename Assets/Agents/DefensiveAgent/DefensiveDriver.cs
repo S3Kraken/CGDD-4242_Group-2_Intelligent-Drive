@@ -153,6 +153,39 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
                 avoidSide = 0;
         }
 
+        #region Avoid Dangerous Drivers
+        //Check if we're heading towards an aggressive or assertive driver
+        //if so slightly turn away from them
+
+        float maxAngle = 1f;
+        float threshold = Mathf.Cos(maxAngle * Mathf.Deg2Rad);
+
+        if (assertiveDriver != null)
+        {
+            Vector3 dirToAssertive = (assertiveDriver.transform.position - transform.position).normalized;
+            float dotAssertive = Vector3.Dot(transform.forward, dirToAssertive);
+            if (dotAssertive > threshold)
+            {
+                // Turn away from assertive driver
+                //Debug.Log("Turning away from assertive driver");
+                holdTimer = clearDelay;
+                avoidSide = -1 * (int) Mathf.Sign(Vector3.Cross(transform.forward, dirToAssertive).y);
+            }
+        }
+        if (aggressiveDriver != null)
+        {
+            Vector3 dirToAggressive = (aggressiveDriver.transform.position - transform.position).normalized;
+            float dotAggressive = Vector3.Dot(transform.forward, dirToAggressive);
+            if (dotAggressive > threshold)
+            {
+                // Turn away from aggressive driver
+                //Debug.Log("Turning away from aggressive driver");
+                holdTimer = clearDelay;
+                avoidSide = -1 * (int) Mathf.Sign(Vector3.Cross(transform.forward, dirToAggressive).y);
+            }
+        }
+        #endregion
+
         avoidance = Mathf.MoveTowards(avoidance, avoidSide, avoidanceSmoothing * Time.deltaTime);
     }
 

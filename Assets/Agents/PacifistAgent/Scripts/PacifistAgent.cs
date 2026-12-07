@@ -158,31 +158,7 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
             float dot = Vector3.Dot(transform.forward, dirToMovePosition);
             if (dot > 0)
             {
-                //Check if we're heading towards an aggressive or assertive driver
-                //if so slightly turn away from them
-                //Debug.Log(assertiveDriver + " " + aggressiveDriver);
-                if (assertiveDriver != null)
-                {
-                    Vector3 dirToAssertive = (assertiveDriver.transform.position - transform.position).normalized;
-                    float dotAssertive = Vector3.Dot(transform.forward, dirToAssertive);
-                    if (dotAssertive > 0.9f)
-                    {
-                        // Turn away from assertive driver
-                        Debug.Log("Turning away from assertive driver");
-                        avoidanceTurn += -.5f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAssertive).y);
-                    }
-                }
-                if (aggressiveDriver != null)
-                {
-                    Vector3 dirToAggressive = (aggressiveDriver.transform.position - transform.position).normalized;
-                    float dotAggressive = Vector3.Dot(transform.forward, dirToAggressive);
-                    if (dotAggressive > 0.9f)
-                    {
-                        // Turn away from aggressive driver
-                        Debug.Log("Turning away from aggressive driver");
-                        avoidanceTurn += -.5f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAggressive).y);
-                    }
-                }
+                
                 forwardAmount = 1f;
             }
             else
@@ -214,6 +190,39 @@ public class PacifistAgent : MonoBehaviour, RacingDrivers
 
             bool carIsClose = pAvoidance.DistanceToCar < 10f;
             bool carIsCloseBehind = pAvoidance.DistanceToCarBehind < 10f;
+
+            #region Avoid Dangerous Drivers
+            //Check if we're heading towards an aggressive or assertive driver
+            //if so slightly turn away from them
+
+            float maxAngle = 1f;
+            float threshold = Mathf.Cos(maxAngle * Mathf.Deg2Rad);
+
+            if (assertiveDriver != null)
+            {
+                Vector3 dirToAssertive = (assertiveDriver.transform.position - transform.position).normalized;
+                float dotAssertive = Vector3.Dot(transform.forward, dirToAssertive);
+                if (dotAssertive > threshold)
+                {
+                    // Turn away from assertive driver
+                    //Debug.Log("Turning away from assertive driver");
+                    avoidanceTimer = avoidanceDuration;
+                    avoidanceTurn = -1f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAssertive).y);
+                }
+            }
+            if (aggressiveDriver != null)
+            {
+                Vector3 dirToAggressive = (aggressiveDriver.transform.position - transform.position).normalized;
+                float dotAggressive = Vector3.Dot(transform.forward, dirToAggressive);
+                if (dotAggressive > threshold)
+                {
+                    // Turn away from aggressive driver
+                    //Debug.Log("Turning away from aggressive driver");
+                    avoidanceTimer = avoidanceDuration;
+                    avoidanceTurn = -1f * Mathf.Sign(Vector3.Cross(transform.forward, dirToAggressive).y);
+                }
+            }
+            #endregion
 
             if (pAvoidance != null && pAvoidance.ObstacleAhead)
             {
