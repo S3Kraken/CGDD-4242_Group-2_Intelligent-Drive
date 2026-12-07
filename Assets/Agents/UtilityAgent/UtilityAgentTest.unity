@@ -965,6 +965,8 @@ MonoBehaviour:
   Targets: []
   inRangeDrivers: []
   lockedTarget: {fileID: 0}
+  aggressiveAgentCollisions: 0
+  truceMade: 0
 --- !u!114 &835853732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1382,6 +1384,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1344273830}
   - component: {fileID: 1344273829}
+  - component: {fileID: 1344273831}
   m_Layer: 0
   m_Name: RaceManager
   m_TagString: Untagged
@@ -1401,12 +1404,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76d9f9e8e544bde45b2c2c5d9f4a718f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RaceManager
+  leaderboardUI: {fileID: 0}
   driverObjects:
   - {fileID: 1439775945}
   - {fileID: 1892953571}
   - {fileID: 606579589}
   - {fileID: 835853731}
   - {fileID: 1624391460}
+  raceLaps: 3
 --- !u!4 &1344273830
 Transform:
   m_ObjectHideFlags: 0
@@ -1422,6 +1427,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1344273831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344273828}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfb4d4d14b64f684db13157da2f3c9cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HotspotTracker
+  hotspotRadius: 10
+  hitsForHotspot: 3
 --- !u!1 &1363503944
 GameObject:
   m_ObjectHideFlags: 0
@@ -2209,7 +2228,7 @@ MonoBehaviour:
   - {fileID: 461453689}
   - {fileID: 1684225314}
   - {fileID: 133534423}
-  waypointRadius: 4
+  waypointRadius: 8
   speed: 20
   turnSpeed: 15
   acceleration: 10
@@ -2223,6 +2242,7 @@ MonoBehaviour:
   maxAvoidAngle: 65
   avoidanceSmoothing: 1
   clearDelay: 0.4
+  avoidHotspots: 1
 --- !u!1 &1671570076
 GameObject:
   m_ObjectHideFlags: 0
@@ -2481,6 +2501,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3bc38a44e4eeb9498a3911c6ca222ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PacifistAgent
+  avoidHotspots: 1
   recoveryReverseTime: 1
   recoveryTurnTime: 0.75
 --- !u!114 &1892953572

@@ -35,6 +35,9 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
 
     public int LapNumber => lapNumber;
 
+    public bool avoidHotspots = true;
+    private HotspotTracker hotspotTracker;
+
     public float DistanceToWaypoint =>
         waypoints != null && waypoints.Length > 0
         ? Vector3.Distance(transform.position, waypoints[currentWaypoint].position)
@@ -67,6 +70,7 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
     {
         driverCollider = GetComponent<Collider>();
         currentSpeed = speed;
+        hotspotTracker = FindFirstObjectByType<HotspotTracker>();
     }
 
     void Update()
@@ -76,8 +80,15 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
 
         UpdateAvoidance();
 
+        float hotspotSteer = 0f;
+        float hotspotSpeed = 1f;
+        if (avoidHotspots && hotspotTracker != null)
+        {
+            hotspotTracker.Adjust(transform, ref hotspotSteer, ref hotspotSpeed);
+        }
+
         Vector3 waypointDir = GetWaypointDirection();
-        Vector3 direction = Quaternion.AngleAxis(avoidance * maxAvoidAngle, Vector3.up) * waypointDir;
+        Vector3 direction = Quaternion.AngleAxis((avoidance + hotspotSteer) * maxAvoidAngle, Vector3.up) * waypointDir;
         direction.y = 0;
 
         if (direction.sqrMagnitude > 0.0001f)
@@ -90,7 +101,7 @@ public class DefensiveDriver : MonoBehaviour, RacingDrivers
             );
         }
 
-        float targetSpeed = bothSidesBlocked ? speed * blockedSpeedMultiplier : speed;
+        float targetSpeed = (bothSidesBlocked ? speed * blockedSpeedMultiplier : speed) * hotspotSpeed;
         currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.deltaTime);
 
         transform.position += transform.forward * currentSpeed * Time.deltaTime;
